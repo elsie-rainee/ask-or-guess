@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask or Guess?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0fb;--card:#fff;--ink:#1c1b3a;--ask:#0b6e5f;--guess:#a8327a;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#15142b;--card:#232142;--ink:#eceafd;--ask:#62d6c0;--guess:#f39ccd;--on:#15142b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",sans-serif}
+main{max-width:640px;margin:auto;padding:40px 20px}
+h1{font:700 clamp(2.6rem,11vw,4.5rem)/1 "Bricolage Grotesque",sans-serif;margin:0 0 12px}
+.ticket{background:var(--card);border:2px solid var(--ink);border-radius:4px 24px 4px 4px;padding:24px;margin:24px 0;font-size:1.35rem}
+button{font:700 1rem "Atkinson Hyperlegible",sans-serif;cursor:pointer;border:0;border-radius:8px;padding:14px 22px;margin:0 8px 8px 0;background:var(--ink);color:var(--bg)}
+.ask{background:var(--ask);color:var(--on)}.guess{background:var(--guess);color:var(--on)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a{color:var(--ask)}
+li{margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ask or Guess?</h1>
+<div id="app" aria-live="polite"></div>
+</main>
+<script>
+// clear: true means the ticket has enough detail to start coding.
+const base = "https://dev.to/elsie-rainee/";
+const pair = base + "i-tried-pair-programming-with-three-different-ai-tools-for-a-month-2nnc";
+const leap = base + "i-built-a-payment-reconciliation-system-that-broke-on-leap-year-2f4p";
+const t = [
+ {q:"Match each payment to its settlement by date.", clear:false,
+  why:"Ask which date and which time zone. A payment at 23:58 can settle the next day.", link:leap},
+ {q:"calculateTotal([]) should return 0. Add a unit test for that.", clear:true,
+  why:"The input and the expected result are both stated. Write the test.", link:pair},
+ {q:"Sync Shopify customers to Salesforce.", clear:false,
+  why:"Ask what identifies an existing customer. Without a matching rule, you get duplicates.", link:base+"i-skipped-middleware-in-my-shopify-salesforce-integration-big-mistake-9dd"},
+ {q:"Add an AI reply feature to the contact form.", clear:false,
+  why:"Ask about input limits and what happens when the model fails. A demo is not production.", link:base+"i-did-my-first-ai-integration-wrong-heres-what-it-cost-us-52a1"},
+ {q:"Rename the variable tot to total inside this one function. Change nothing else.", clear:true,
+  why:"The scope is exact. Asking here only slows things down.", link:pair},
+ {q:"Write tests for this function.", clear:false,
+  why:"Ask what it should do. Tests copied from the code can lock in its bugs.", link:pair}
+];
+const app = document.getElementById("app");
+let i = 0, log = [];
+function start(){
+  i = 0; log = [];
+  app.innerHTML = `<p>You are the AI pair programmer. For each ticket, ask a question or start coding.</p><button onclick="ticket()">Open the first ticket</button>`;
+}
+function ticket(){
+  app.innerHTML = `<p>Ticket ${i+1} of ${t.length}</p><div class="ticket">${t[i].q}</div>
+  <button class="ask" onclick="pick(true)">Ask a question</button><button class="guess" onclick="pick(false)">Start coding</button>`;
+}
+function pick(asked){
+  const x = t[i], right = asked !== x.clear;
+  log.push({asked, right, clear:x.clear});
+  app.innerHTML = `<div class="ticket">${x.q}</div>
+  <p><strong>${right ? "Good call." : x.clear ? "That question wasn’t needed." : "You guessed, and that’s risky."}</strong> ${x.why}</p>
+  <p><a href="${x.link}" target="_blank" rel="noopener">Read the post behind this ticket</a></p>
+  <button onclick="next()">${i+1 < t.length ? "Next ticket" : "See my results"}</button>`;
+}
+function next(){ ++i < t.length ? ticket() : end(); }
+function end(){
+  const right = log.filter(l => l.right).length;
+  const silent = log.filter(l => !l.asked && !l.clear).length;
+  const extra = log.filter(l => l.asked && l.clear).length;
+  app.innerHTML = `<div class="ticket">${right} of ${t.length} good calls</div>
+  <p>Risky guesses: ${silent}. Unneeded questions: ${extra}.</p>
+  <h2>My rules for 2027</h2>
+  <ol><li>Ask before inventing.</li><li>Test the awkward cases.</li><li>Review every change before it ships.</li></ol>
+  <button onclick="start()">Play again</button>`;
+}
+start();
+</script>
+</body>
+</html>
