@@ -1,4 +1,4 @@
-# Ask or Guess?
+# Ask or Guess? I Turned a 2026 Lesson Into a Game
 
 A short browser game where you play the AI pair programmer. You get six tickets, and for each one you decide: **ask a question** or **start coding**.
 
